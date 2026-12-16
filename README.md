@@ -23,3 +23,34 @@ Example:
 TEST_USERNAME=myUsername
 TEST_PASSWORD=myPassword
 URL=https://example.com
+
+
+## Component tests with mocks (homework 22)
+
+`tests/component/order-mocks.spec.ts` runs the real frontend against mocked backend responses
+(`tests/mocks/delivery-mocks.ts`):
+
+| Scenario | Mocked request | Expected UI |
+|---|---|---|
+| Login | `POST /login/student` → fake JWT text | token saved to `localStorage.jwt`, order page opened |
+| Create order | `POST /orders` → order id 9999 | popup "Order has been created!", tracking code 9999 |
+| Search, status OPEN | `GET /orders/{id}` → OPEN order | order details, `status-OPEN-active` |
+| Search, status DELIVERED | `GET /orders/{id}` → DELIVERED order | order details, `status-DELIVERED-active` |
+| Order not found | `GET /orders/{id}` → 200, empty body | "Order not found" page |
+| Server error | `GET /orders/{id}` → 500 | "An unexpected error has occurred" page |
+
+How the DELIVERED case was explored with an AI agent and browser MCP: `docs/MCP-DELIVERED.md`.
+
+### Run
+
+```bash
+npm ci
+npx playwright install --with-deps
+# variables are required by config/env-data.ts; component tests do not use real credentials
+URL=https://fe-delivery.tallinn-learning.ee/ TEST_USERNAME=any TEST_PASSWORD=any \
+  npx playwright test tests/component
+# whole suite (e2e tests need real credentials in env/prod.env or GitHub Secrets)
+npx playwright test
+```
+
+No real tokens, passwords or saved browser state are stored in the repository.

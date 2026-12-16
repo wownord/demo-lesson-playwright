@@ -37,6 +37,18 @@ export class OrderFoundPage extends AuthorizedPage {
     })
   }
 
+  // the current status has data-name "status-<STATUS>-active", all other statuses "status-<STATUS>"
+  activeStatus(status: string): Locator {
+    return this.page.getByTestId(`status-${status}-active`)
+  }
+
+  async verifyCurrentStatus(status: string): Promise<void> {
+    await test.step(`Verify current order status is ${status}`, async () => {
+      await expect(this.activeStatus(status)).toBeVisible()
+      await expect(this.page.locator('[data-name$="-active"]')).toHaveCount(1)
+    })
+  }
+
   async verifyOrderDetails(name: string, phone: string, comment: string): Promise<void> {
     await test.step('Verify order details', async () => {
       await expect(this.customerName).toHaveText(name)
