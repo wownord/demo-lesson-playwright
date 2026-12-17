@@ -3,6 +3,7 @@ import { AuthorizedPage } from './authorized-page'
 import { LoginPage } from './login-page'
 import { OrderFoundPage } from './order-found-page'
 import { OrderNotFoundPage } from './order-not-found-page'
+import { ServerErrorPage } from './server-error-page'
 
 // "Create order" page: available only for a logged in user
 export class OrderPage extends AuthorizedPage {
@@ -87,6 +88,11 @@ export class OrderPage extends AuthorizedPage {
   async searchNonExistingOrder(orderId: number | string): Promise<OrderNotFoundPage> {
     await this.searchOrder(orderId)
     return new OrderNotFoundPage(this.page)
+  }
+
+  async searchOrderWithServerError(orderId: number | string): Promise<ServerErrorPage> {
+    await this.searchOrder(orderId)
+    return new ServerErrorPage(this.page)
   }
 
   async logout(): Promise<LoginPage> {
